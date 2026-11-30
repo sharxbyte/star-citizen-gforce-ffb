@@ -14,6 +14,12 @@ tool only turns their volume up and down.
 - Handles devices being plugged in or removed, telemetry dropping out, and ship changes
 - Restores full strength when you leave a ship or quit
 
+> **Tested on:** 2× Microsoft SideWinder Force Feedback 2 joysticks with Star Citizen
+> 4.10.3 LIVE (build 13220821).
+>
+> For gunfire, missile, hit and crash effects on top of this, see
+> [SC_FFB_FX](https://github.com/sharxbyte/SC_FFB_FX).
+
 ## Supported hardware
 
 It works with any device that uses Windows' built-in HID PID force feedback
@@ -23,7 +29,7 @@ Examples:
 
 | Device | Status |
 |---|---|
-| Microsoft SideWinder Force Feedback 2 | tested |
+| Microsoft SideWinder Force Feedback 2 (×2) | **tested** |
 | VPforce Rhino | expected (HID PID) |
 | Moza AB9 / FFB bases | expected (HID PID) |
 | Simucube / other OpenFFBoard-style devices | expected (HID PID) |
@@ -39,6 +45,12 @@ Virtual devices (vJoy and similar) are skipped automatically.
 - `pip install -r requirements.txt` (`grpcio`, plus `pystray` and `pillow` for the tray GUI)
 
 ## Quick start
+
+**EXE (no Python needed):** download `star-citizen-gforce-ffb-1.0-windows-exe.zip` from the
+release, unzip it anywhere, and run `SC_GForce_FFB.exe`. `config.json` is created next to
+it. Then continue from step 3 below. See `ThisIsNotMalware.txt`.
+
+**Python:**
 
 1. `pip install -r requirements.txt`
 2. Run `run_gforce_ffb.bat` or double-click `gui.pyw`. Use `python gforce_ffb.py` for the console version.
@@ -127,6 +139,18 @@ nothing to scale.
 Telemetry schema details came from community work:
 [sc-telemetry-deck](https://github.com/Sokren/sc-telemetry-deck) and
 [sc_make_proto](https://github.com/Purzifal/sc_make_proto).
+
+## Building the EXE
+
+The release EXE was built with [Nuitka](https://nuitka.net) 4.3 and Python 3.11:
+
+```
+pip install nuitka grpcio pystray pillow
+python -m nuitka --onefile --windows-console-mode=disable --enable-plugin=tk-inter ^
+  --include-module=pystray._win32 --include-package=grpc ^
+  --include-module=ffb_hid --include-module=sc_telemetry --assume-yes-for-downloads ^
+  --output-filename=SC_GForce_FFB.exe gui.pyw
+```
 
 ## License
 

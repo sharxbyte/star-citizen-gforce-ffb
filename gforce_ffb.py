@@ -30,6 +30,11 @@ from pathlib import Path
 
 __version__ = "1.0.0"
 
+# Where config.json lives: next to the script, or next to the .exe when compiled with
+# Nuitka (a one-file exe runs from a temp folder that is deleted on exit).
+APP_DIR = (Path(sys.argv[0]).resolve().parent if "__compiled__" in globals()
+           else Path(__file__).resolve().parent)
+
 DEFAULTS = {
     "telemetry_address": "127.0.0.1:2942",
     # Device selection. Empty include = every HID PID force feedback device found
@@ -328,13 +333,13 @@ class Scaler(threading.Thread):
         self.cfg = cfg
         self.write_devices = write_devices
         self.log = log
-        self._stop = threading.Event()
+        self._halt = threading.Event()
         self.status = {"connected": False, "g": None, "gmax": None, "vehicle": None,
                        "error": None, "gain": cfg["idle_gain"], "target": cfg["idle_gain"],
                        "devices": [], "port_open": False}
 
     def stop(self, timeout: float = 3.0):
-        self._stop.set()
+        self._halt.set()
         if self.is_alive():
             self.join(timeout)
 
@@ -357,7 +362,7 @@ class Scaler(threading.Thread):
         is_open = port_open(cfg["telemetry_address"])
         prev = time.monotonic()
         try:
-            while not self._stop.is_set():
+            while not self._halt.is_set():
                 now = time.monotonic()
                 dt, prev = now - prev, now
                 connected, g, gmax, vehicle, err = client.snapshot(cfg["stale_after_s"])
@@ -391,7 +396,7 @@ class Scaler(threading.Thread):
                 self.status = {"connected": connected, "g": g, "gmax": gmax, "vehicle": vehicle,
                                "error": err, "gain": gain, "target": target,
                                "devices": [d.product for d in devices.devices], "port_open": is_open}
-                self._stop.wait(1.0 / max(1, cfg["update_hz"]))
+                self._halt.wait(1.0 / max(1, cfg["update_hz"]))
         finally:
             client.stop()
             devices.close(restore_gain=cfg["idle_gain"])
@@ -415,7 +420,7 @@ def status_line(st: dict, show_devices: bool = True) -> str:
 # Command line
 # --------------------------------------------------------------------------
 def main():
-    here = Path(__file__).resolve().parent
+    here = APP_DIR
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", type=Path, default=here / "config.json")
     ap.add_argument("--monitor", action="store_true", help="read telemetry only, don't touch devices")

@@ -25,7 +25,8 @@ sys.path.insert(0, str(HERE))
 import gforce_ffb as core  # noqa: E402
 
 APP_NAME = "SC G-Force FFB"
-CONFIG_PATH = HERE / "config.json"
+CONFIG_PATH = core.APP_DIR / "config.json"   # next to the .exe when compiled
+COMPILED = "__compiled__" in globals()
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_VALUE = "SCGForceFFB"
 SHOW_EVENT = "Local\\SC_GForce_FFB_Show"
@@ -37,6 +38,8 @@ GREEN, AMBER, RED, GREY = "#2e9d4f", "#d08a12", "#c63c3c", "#8a8a8a"
 # Start with Windows (per-user Run key, no admin)
 # --------------------------------------------------------------------------
 def _launch_command() -> str:
+    if COMPILED:                                   # the .exe itself
+        return f'"{Path(sys.argv[0]).resolve()}"'
     exe = Path(sys.executable)
     pyw = exe.with_name("pythonw.exe")
     return f'"{pyw if pyw.exists() else exe}" "{HERE / "gui.pyw"}"'
