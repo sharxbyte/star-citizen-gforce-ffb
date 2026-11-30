@@ -14,6 +14,8 @@ tool only turns their volume up and down.
 - Handles devices being plugged in or removed, telemetry dropping out, and ship changes
 - Restores full strength when you leave a ship or quit
 
+These were programmed using Visual Studio Code, with the assistance of Claude Code.
+
 > **Tested on:** 2× Microsoft SideWinder Force Feedback 2 joysticks with Star Citizen
 > 4.10.3 LIVE (build 13220821).
 >
