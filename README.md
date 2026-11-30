@@ -20,6 +20,47 @@ tool only turns their volume up and down.
 > For gunfire, missile, hit and crash effects on top of this, see
 > [SC_FFB_FX](https://github.com/sharxbyte/SC_FFB_FX).
 
+## Status: what this build does, now and on future patches
+
+### What it does today (Star Citizen 4.10.3, tested)
+
+- Reads the G meter (`VehicleFlightInstruments.g_meter`) and the ship's G limit from the
+  game's telemetry, about 17 times a second.
+- Sets your sticks' strength on a log curve. Defaults: 35% at 0 G, rising to full strength
+  at the ship's own G limit (`g_high_from_ship`), or at 9 G if the game doesn't report a
+  limit. Everything is adjustable in `config.json`.
+- Smooths the changes (fast rise, slower fall) so the stick doesn't jump around.
+
+### Fallbacks
+
+- **Telemetry down, game closed, or not in a ship:** strength returns to `idle_gain` (100%),
+  so your sticks behave exactly as the game alone would.
+- **Devices unplugged or replugged:** rescanned automatically.
+- **Quitting:** strength is restored to `idle_gain`.
+- **Telemetry not enabled yet:** the first run enables it (environment variable on 4.10.x,
+  `user.cfg` on 5.0+). You then restart the game and launcher once.
+
+### On future patches that turn telemetry on, as-is
+
+- This version uses fixed field numbers for the G meter. Those numbers are the same in the
+  5.0 PTU schema (build 13284307) as in 4.10.3, so it should keep working on 5.0+ builds
+  that turn telemetry on, as long as that path doesn't change.
+- The 5.0 PTU build tested reads the telemetry settings but never starts the telemetry
+  server, and the community has reported the same. Until a patch turns it on, this tool
+  waits and leaves your sticks at full strength.
+- If a patch does move the G meter, `python gforce_ffb.py --dump` shows the new layout.
+  [SC_FFB_FX](https://github.com/sharxbyte/SC_FFB_FX) avoids the problem entirely by
+  reading field numbers from the game's own schema labels.
+
+### Planned
+
+- Read field numbers from the game's schema labels (as SC_FFB_FX already does), so patches
+  can't break the G meter lookup.
+- Revisit the curve defaults: the tuned SC_FFB_FX curve (5% at 0 G to full at 15 G) may
+  become the default here too.
+- For gunfire, missile, hit and crash effects, use
+  [SC_FFB_FX](https://github.com/sharxbyte/SC_FFB_FX).
+
 ## Supported hardware
 
 It works with any device that uses Windows' built-in HID PID force feedback
