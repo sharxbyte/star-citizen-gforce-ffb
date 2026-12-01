@@ -89,7 +89,7 @@ Virtual devices (vJoy and similar) are skipped automatically.
 
 ## Quick start
 
-**EXE (no Python needed):** download `star-citizen-gforce-ffb-1.0-windows-exe.zip` from the
+**EXE (no Python needed):** download `star-citizen-gforce-ffb-1.0.1-windows-exe.zip` from the
 release, unzip it anywhere, and run `SC_GForce_FFB.exe`. `config.json` is created next to
 it. Then continue from step 3 below. See `ThisIsNotMalware.txt`.
 
@@ -192,6 +192,11 @@ pip install nuitka grpcio pystray pillow
 python -m nuitka --onefile --windows-console-mode=disable --enable-plugin=tk-inter ^
   --include-module=pystray._win32 --include-package=grpc ^
   --include-module=ffb_hid --include-module=sc_telemetry --assume-yes-for-downloads ^
+  --include-data-files=assets/sc_gforce_ffb.ico=assets/sc_gforce_ffb.ico ^
+  --windows-icon-from-ico=assets/sc_gforce_ffb.ico ^
+  --include-data-files=assets/app_window.ico=assets/app_window.ico ^
+  --include-data-files=assets/tray_connected.png=assets/tray_connected.png ^
+  --include-data-files=assets/tray_waiting.png=assets/tray_waiting.png ^
   --output-filename=SC_GForce_FFB.exe gui.pyw
 ```
 

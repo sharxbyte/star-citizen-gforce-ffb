@@ -28,7 +28,7 @@ import threading
 import time
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 # Where config.json lives: next to the script, or next to the .exe when compiled with
 # Nuitka (a one-file exe runs from a temp folder that is deleted on exit).
